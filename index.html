@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6f4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="List">
+<title>List</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="join" class="screen" hidden>
+  <h1>Shopping list</h1>
+  <p>Join the household list. You only do this once on this phone.</p>
+  <label>Your name <input id="join-name" autocomplete="given-name" maxlength="30"></label>
+  <label>Household code <input id="join-code" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+  <button id="join-go">Join</button>
+  <p id="join-error" class="error" role="alert"></p>
+</div>
+
+<div id="app" class="screen" hidden>
+  <header>
+    <nav id="tabs" aria-label="Lists"></nav>
+    <form id="add">
+      <input id="add-name" placeholder="Add an item" autocomplete="off" enterkeyhint="done" maxlength="120">
+      <button aria-label="Add">+</button>
+    </form>
+    <div id="status" role="status"></div>
+  </header>
+  <main id="items"></main>
+</div>
+
+<dialog id="sheet">
+  <form method="dialog">
+    <input id="sheet-name" maxlength="120" aria-label="Item name">
+    <p id="sheet-info" class="muted"></p>
+    <label>Section <select id="sheet-section"></select></label>
+    <label>List <select id="sheet-list"></select></label>
+    <div class="row">
+      <button id="sheet-delete" value="delete" class="danger">Remove</button>
+      <button id="sheet-save" value="save" autofocus>Done</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="newlist">
+  <form method="dialog">
+    <label>New list (a store or a trip) <input id="newlist-name" maxlength="40"></label>
+    <p class="muted">Long-press a list's name to rename or remove it.</p>
+    <div class="row"><button value="cancel">Cancel</button><button id="newlist-go" value="ok">Add list</button></div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.1.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

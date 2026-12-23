@@ -38,9 +38,29 @@ async function run(name) {
   state.me = name;
   $("app").hidden = false;
   renderFromCache();
+  sendShared();
   await refresh();
   listen();
   flush();
+}
+
+// ---------------------------------------------------------------- share to the kitchen display
+
+// Opened from the phone's share menu (manifest share_target): put the shared page on the kitchen display's
+// Cooking screen. Android sometimes sends the link inside the text, so look there too.
+async function sendShared() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has("share_url") && !q.has("share_text")) return;
+  history.replaceState(null, "", location.pathname);
+  const text = q.get("share_text") || "";
+  const link = (q.get("share_url") || "").trim() || (text.match(/https?:\/\/\S+/) || [""])[0];
+  if (!link) return setStatus("Nothing to send: that share had no web link.");
+  let title = (q.get("share_title") || text.replace(link, "")).replace(/\s+/g, " ").trim().slice(0, 200);
+  setStatus("Sending to the kitchen display…");
+  const { error } = await sb.rpc("add_pin", { p_url: link, p_title: title });
+  if (error) return setStatus(navigator.onLine ? "Couldn't send it: " + error.message : "Offline: share it again when connected");
+  setStatus("On the kitchen display: " + (title || new URL(link).hostname) + ". Open Cooking there.");
+  setTimeout(() => setStatus(""), 6000);
 }
 
 function showJoin() {

@@ -1,5 +1,4 @@
-# Family list (phone app)
+# Shopping list (phone app)
 
-The phone app for a household shopping list. It only shows a join screen until a phone joins with the household code; the database refuses everything else.
-
-Source and setup live in a private repo. This repo is published with GitHub Pages.
+A household's shopping list app. It only shows a join screen until a phone joins with the household code; the
+database refuses everything else. Published from family-list's `publish.sh`.

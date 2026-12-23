@@ -31,6 +31,7 @@
       <input id="add-name" placeholder="Add an item" autocomplete="off" enterkeyhint="done" maxlength="120">
       <button aria-label="Add">+</button>
     </form>
+    <button id="send-open" type="button" class="send-open">Send link to Portal</button>
     <div id="status" role="status"></div>
   </header>
   <main id="items"></main>
@@ -54,6 +55,15 @@
     <label>New list (a store or a trip) <input id="newlist-name" maxlength="40"></label>
     <p class="muted">Long-press a list's name to rename or remove it.</p>
     <div class="row"><button value="cancel">Cancel</button><button id="newlist-go" value="ok">Add list</button></div>
+  </form>
+</dialog>
+
+<dialog id="send">
+  <form method="dialog">
+    <label>Send a recipe or doc to the Portal's Cooking screen
+      <input id="send-url" type="url" inputmode="url" placeholder="Paste a link" autocomplete="off"></label>
+    <p class="muted">Google Docs need sharing set to "Anyone with the link".</p>
+    <div class="row"><button value="cancel">Cancel</button><button id="send-paste" type="button">Paste</button><button value="ok">Send</button></div>
   </form>
 </dialog>
 

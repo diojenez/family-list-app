@@ -59,6 +59,21 @@ async function sendShared() {
   sendToDisplay(link, q.get("share_title") || text.replace(link, ""));
 }
 
+// "Send link to Portal": paste a link to put it on the kitchen display. Any phone, iPhones included (they have no
+// share menu for web apps).
+$("send-open").onclick = () => { $("send-url").value = ""; $("send").showModal(); };
+$("send-paste").onclick = async (e) => {
+  e.preventDefault();
+  try { $("send-url").value = (await navigator.clipboard.readText()).trim(); }
+  catch { $("send-url").focus(); }   // no clipboard access: paste by hand
+};
+$("send").onclose = () => {
+  const text = $("send-url").value, link = (text.match(/https?:\/\/\S+/) || [""])[0];
+  if ($("send").returnValue !== "ok" || !text.trim()) return;
+  if (!link) return setStatus("That isn't a web link.");
+  sendToDisplay(link, text.replace(link, ""));
+};
+
 // Puts a page on the kitchen display's Cooking screen. With no title, the display names it after the page.
 async function sendToDisplay(link, title) {
   title = (title || "").replace(/\s+/g, " ").trim().slice(0, 200);
@@ -269,13 +284,6 @@ function render() {
 $("add").onsubmit = (e) => {
   e.preventDefault();
   // Several at once: "milk, eggs, bread"
-  // A pasted web link isn't a shopping item: it goes to the kitchen display (works on any phone, iPhones included).
-  const link = ($("add-name").value.match(/https?:\/\/\S+/) || [""])[0];
-  if (link) {
-    sendToDisplay(link, $("add-name").value.replace(link, "").replace(/\s+/g, " ").trim());
-    $("add-name").value = "";
-    return;
-  }
   const names = $("add-name").value.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
   for (const name of names) {
     const dup = state.items.find((i) => i.list_id === state.listId && i.name.toLowerCase() === name.toLowerCase());

@@ -42,3 +42,5 @@ dialog .danger { background: none !important; color: #c0392b !important; padding
 
 .item.removed .name { color: var(--muted, #888); }
 .putback { border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; padding: 4px 12px; font: inherit; font-size: 0.85em; }
+.send-open { display: block; margin-top: 8px; font-size: 14px; color: var(--accent); padding: 4px 0; }
+#send-paste { background: var(--line) !important; color: var(--fg) !important; }

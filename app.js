@@ -46,8 +46,9 @@ async function run(name) {
 
 // ---------------------------------------------------------------- share to the kitchen display
 
-// Opened from the phone's share menu (manifest share_target): put the shared page on the kitchen display's
-// Cooking screen. Android sometimes sends the link inside the text, so look there too.
+// Opened from the phone's share menu (manifest share_target), or from an iPhone Shortcut that opens
+// ./?share_url=<link>: put the shared page on the kitchen display's Cooking screen. Android sometimes sends
+// the link inside the text, so look there too.
 async function sendShared() {
   const q = new URLSearchParams(location.search);
   if (!q.has("share_url") && !q.has("share_text")) return;
@@ -55,7 +56,12 @@ async function sendShared() {
   const text = q.get("share_text") || "";
   const link = (q.get("share_url") || "").trim() || (text.match(/https?:\/\/\S+/) || [""])[0];
   if (!link) return setStatus("Nothing to send: that share had no web link.");
-  let title = (q.get("share_title") || text.replace(link, "")).replace(/\s+/g, " ").trim().slice(0, 200);
+  sendToDisplay(link, q.get("share_title") || text.replace(link, ""));
+}
+
+// Puts a page on the kitchen display's Cooking screen. With no title, the display names it after the page.
+async function sendToDisplay(link, title) {
+  title = (title || "").replace(/\s+/g, " ").trim().slice(0, 200);
   setStatus("Sending to the kitchen display…");
   const { error } = await sb.rpc("add_pin", { p_url: link, p_title: title });
   if (error) return setStatus(navigator.onLine ? "Couldn't send it: " + error.message : "Offline: share it again when connected");
@@ -263,6 +269,13 @@ function render() {
 $("add").onsubmit = (e) => {
   e.preventDefault();
   // Several at once: "milk, eggs, bread"
+  // A pasted web link isn't a shopping item: it goes to the kitchen display (works on any phone, iPhones included).
+  const link = ($("add-name").value.match(/https?:\/\/\S+/) || [""])[0];
+  if (link) {
+    sendToDisplay(link, $("add-name").value.replace(link, "").replace(/\s+/g, " ").trim());
+    $("add-name").value = "";
+    return;
+  }
   const names = $("add-name").value.split(/[,\n]/).map((s) => s.trim()).filter(Boolean);
   for (const name of names) {
     const dup = state.items.find((i) => i.list_id === state.listId && i.name.toLowerCase() === name.toLowerCase());
